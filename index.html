@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f2942">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Genshin Impact Bros</title>
+<style>
+  :root{
+    --bg:#0b1726;--gold:#f6c85f;--gold2:#fff0b3;--cyan:#47d7ff;
+    --panel:rgba(13,26,44,.86);--line:rgba(246,200,95,.42);
+    --text:#f8fbff;--muted:#b9cbe0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);touch-action:none}
+  #wrap{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#10233a}
+  canvas{display:block;width:100%;height:100%}
+
+  /* HUD */
+  #hud{position:absolute;inset:0 0 auto 0;padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left));display:none;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none;z-index:10}
+  .hud-grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pill{background:rgba(10,20,36,.68);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(4px);border-radius:12px;padding:4px 9px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .hearts{color:#ff5b7c;font-size:14px;letter-spacing:1px}
+  .primo-dot{width:11px;height:11px;background:linear-gradient(135deg,#fff,#8ef6ff 45%,#c084fc);transform:rotate(45deg);border-radius:1px;display:inline-block;box-shadow:0 0 6px #67e8f9}
+  .burst-wrap{display:flex;flex-direction:column;gap:3px;min-width:136px;background:rgba(10,20,36,.72);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:4px 8px}
+  .burst-top{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:.4px;color:var(--gold2)}
+  .bar{height:7px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#f6c85f);transition:width .12s}
+  .bar.ready>i{animation:pulseBar .65s infinite alternate;background:linear-gradient(90deg,#fde047,#fff,#38bdf8)}
+  @keyframes pulseBar{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+
+  .ally-row{display:flex;gap:4px;pointer-events:auto}
+  .ally-btn{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.35);font-size:11px;font-weight:900;color:#fff;cursor:pointer;display:grid;place-items:center;opacity:.62;transition:.15s;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .ally-btn.sel{opacity:1;transform:scale(1.12);border-color:#fff;box-shadow:0 0 10px currentColor}
+  .icon-btn{pointer-events:auto;width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,.24);background:rgba(10,20,36,.72);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;cursor:pointer}
+  .icon-btn:active,.ally-btn:active{transform:scale(.92)}
+  #banner{position:absolute;top:52px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:12;background:rgba(11,22,38,.82);border:1px solid var(--gold);color:#fff;padding:4px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.6px;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+  #banner.show{opacity:1;transform:translateX(-50%) translateY(2px)}
+  #prog-track{position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:170px;height:5px;border-radius:99px;background:rgba(255,255,255,.22);border:1px solid rgba(0,0,0,.35);display:none;pointer-events:none;z-index:9}
+  #prog-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#47d7ff,#f6c85f)}
+
+  /* TOUCH */
+  #touch{position:absolute;inset:auto 0 0 0;padding:0 calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));display:none;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:11}
+  .pad{display:flex;gap:12px;align-items:flex-end}
+  .tbtn{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.42);background:rgba(15,28,48,.46);backdrop-filter:blur(3px);color:#fff;font-size:22px;font-weight:900;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.32);touch-action:none}
+  .tbtn.active{background:rgba(255,255,255,.28);transform:scale(.94)}
+  #btn-jump{width:74px;height:74px;font-size:13px;letter-spacing:.5px;border-color:rgba(142,246,255,.72);background:rgba(16,66,94,.56)}
+  #btn-summon{width:62px;height:62px;font-size:10px;line-height:1.1;text-align:center;flex-direction:column;border-color:rgba(246,200,95,.5);background:rgba(30,26,56,.58);opacity:.65}
+  #btn-summon.ready{opacity:1;border-color:#fff;animation:glowSum .8s infinite alternate}
+  @keyframes glowSum{from{box-shadow:0 0 10px rgba(246,200,95,.7)}to{box-shadow:0 0 24px rgba(255,255,255,.95),0 0 12px rgba(71,215,255,.9)}}
+
+  /* OVERLAYS */
+  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(6,14,26,.46);backdrop-filter:blur(3px);z-index:20}
+  .overlay.show{display:flex}
+  .card{width:min(680px,96vw);max-height:92dvh;overflow-y:auto;background:var(--panel);border:1.5px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 18px 46px rgba(0,0,0,.55);text-align:center}
+  .card.narrow{width:min(420px,92vw)}
+  .title{font-size:clamp(22px,4.5vw,34px);font-weight:900;letter-spacing:.8px;background:linear-gradient(180deg,#fff9db,#f6c85f 65%,#d98b24);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+  .subtitle{font-size:12px;color:var(--muted);margin-top:2px;margin-bottom:14px}
+  .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .btn{border:none;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.3px;transition:.14s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn:active{transform:scale(.95)}
+  .btn-primary{background:linear-gradient(180deg,#ffe494,#f0a92d);color:#231400;box-shadow:0 4px 14px rgba(240,169,45,.4)}
+  .btn-sec{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:#fff}
+  .btn-cyan{background:linear-gradient(180deg,#7ee8ff,#2694d4);color:#062133}
+  .mini-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 6px}
+  .chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#e6f2ff}
+
+  /* STAGE GRID */
+  .stage-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 6px;text-align:left}
+  @media(min-width:640px){.stage-grid{grid-template-columns:repeat(4,1fr)}}
+  .st-card{border-radius:14px;padding:10px;cursor:pointer;border:1.5px solid rgba(255,255,255,.24);position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:112px;transition:.15s;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .st-card:active{transform:scale(.96)}
+  .st-card:hover{border-color:var(--gold)}
+  .st-num{font-size:10px;font-weight:900;letter-spacing:1px;opacity:.9;text-transform:uppercase}
+  .st-name{font-size:14px;font-weight:900;line-height:1.15;margin:2px 0}
+  .st-meta{font-size:11px;opacity:.92}
+  .st-stars{font-size:14px;color:#ffe066;margin-top:6px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .st-len{position:absolute;top:8px;right:8px;font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;background:rgba(0,0,0,.38)}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+  .stat-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px}
+  .stat-box b{display:block;font-size:17px;color:var(--gold2);font-variant-numeric:tabular-nums}
+  .stat-box span{font-size:10px;color:var(--muted);text-transform:uppercase}
+
+  /* PORTRAIT HINT */
+  #rotateHint{position:absolute;inset:0;background:rgba(8,17,30,.94);z-index:50;display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
+  @media(orientation:portrait) and (max-width:600px){#rotateHint.active{display:flex}}
+  .rot-box{max-width:300px}
+  .rot-icon{font-size:44px;margin-bottom:8px;animation:tilt 1.4s infinite alternate ease-in-out}
+  @keyframes tilt{from{transform:rotate(-20deg)}to{transform:rotate(75deg)}}
+  .hint-keys{font-size:10px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-grp">
+      <div class="pill"><span class="hearts" id="hud-hearts">♥♥♥</span></div>
+      <div class="pill"><span class="primo-dot"></span><span id="hud-primo">0</span></div>
+      <div class="pill" style="color:#ffe494">★ <span id="hud-score">0</span></div>
+      <div class="pill" id="hud-stage">1-1</div>
+    </div>
+    <div class="hud-grp">
+      <div class="burst-wrap">
+        <div class="burst-top"><span id="burst-name">VENTI</span><span id="burst-pct">0%</span></div>
+        <div class="bar" id="burst-bar"><i id="burst-fill"></i></div>
+      </div>
+      <div class="ally-row" id="ally-row">
+        <button class="ally-btn sel" data-ally="venti" style="background:#0d9488" title="Venti (Anemo)">V</button>
+        <button class="ally-btn" data-ally="zhongli" style="background:#ca8a04" title="Zhongli (Geo)">Z</button>
+        <button class="ally-btn" data-ally="diluc" style="background:#e11d48" title="Diluc (Pyro)">D</button>
+        <button class="ally-btn" data-ally="raiden" style="background:#7e22ce" title="Raiden (Electro)">R</button>
+      </div>
+      <button class="icon-btn" id="btn-mute" title="Audio">🔊</button>
+      <button class="icon-btn" id="btn-pause" title="Pause">❚❚</button>
+    </div>
+  </div>
+  <div id="banner"></div>
+  <div id="prog-track"><div id="prog-fill"></div></div>
+
+  <!-- TOUCH CONTROLS -->
+  <div id="touch">
+    <div class="pad">
+      <div class="tbtn" id="btn-left">◀</div>
+      <div class="tbtn" id="btn-right">▶</div>
+    </div>
+    <div class="pad">
+      <div class="tbtn" id="btn-summon"><span style="font-size:17px" id="sum-ico">🌀</span><span id="sum-lbl">BURST</span></div>
+      <div class="tbtn" id="btn-jump">LOMPAT</div>
+    </div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div class="overlay show" id="menu">
+    <div class="card">
+      <div class="title">GENSHIN IMPACT BROS</div>
+      <div class="subtitle">Petualangan Lumine • Koleksi Primogem • Summon Ally Burst</div>
+      <div class="mini-chips">
+        <span class="chip"><span class="primo-dot"></span> Total Primo: <b id="menu-total-primo">0</b></span>
+        <span class="chip">★ Bintang: <b id="menu-total-stars">0/12</b></span>
+        <span class="chip">4 Stage Panjang</span>
+      </div>
+      <div class="mini-chips" style="margin-top:4px">
+        <span class="chip" style="border-color:#2dd4bf"><b>V</b> Venti: Magnet Primo</span>
+        <span class="chip" style="border-color:#fbbf24"><b>Z</b> Zhongli: Shield Kebal</span>
+        <span class="chip" style="border-color:#fb7185"><b>D</b> Diluc: Gelombang Api</span>
+        <span class="chip" style="border-color:#c084fc"><b>R</b> Raiden: Slash + 2x</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-play">▶ MULAI MAIN</button>
+        <button class="btn btn-cyan" id="btn-stage-menu">🗺 PILIH STAGE</button>
+        <button class="btn btn-sec" id="btn-menu-mute">🔊 Audio: ON</button>
+      </div>
+      <div class="hint-keys">HP: Tombol kiri/kanan, ketuk 2x Lompat untuk Wind Glider • Keyboard: A/D, Spasi/W, Shift/J Burst, 1-4 Karakter</div>
+    </div>
+  </div>
+
+  <!-- STAGE SELECTION -->
+  <div class="overlay" id="stages">
+    <div class="card">
+      <div class="title" style="font-size:24px">PILIH STAGE</div>
+      <div class="subtitle">Setiap stage punya 2 Checkpoint Statue of the Seven & jalur rahasia atas!</div>
+      <div class="stage-grid" id="stage-grid"></div>
+      <div class="btn-row">
+        <button class="btn btn-sec" id="btn-back-menu">← Kembali ke Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE -->
+  <div class="overlay" id="pause">
+    <div class="card narrow">
+      <div class="title" style="font-size:24px">JEDA</div>
+      <div class="subtitle" id="pause-stage-lbl">Stage 1-1</div>
+      <div class="btn-row" style="flex-direction:column">
+        <button class="btn btn-primary" id="btn-resume">▶ Lanjutkan</button>
+        <button class="btn btn-cyan" id="btn-restart-stage">↺ Ulangi Stage</button>
+        <button class="btn btn-sec" id="btn-pause-stages">🗺 Pilih Stage</button>
+        <button class="btn btn-sec" id="btn-pause-menu">⌂ Menu Utama</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE CLEAR -->
+  <div class="overlay" id="clear">
+    <div class="card narrow">
+      <div class="title" style="font-size:24px">STAGE SELESAI!</div>
+      <div class="subtitle" id="clear-name">Mondstadt</div>
+      <div id="clear-stars" style="font-size:32px;color:#ffe066;letter-spacing:6px">★★★</div>
+      <div class="stats-grid">
+        <div class="stat-box"><b id="cl-primo">0</b><span>Primogem</span></div>
+        <div class="stat-box"><b id="cl-score">0</b><span>Skor</span></div>
+        <div class="stat-box"><b id="cl-ko">0</b><span>Musuh KO</span></div>
+        <div class="stat-box"><b id="cl-time">0s</b><span>Waktu</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-next-stage">Stage Berikutnya ▶</button>
+        <button class="btn btn-cyan" id="btn-replay-clear">↺ Main Lagi</button>
+        <button class="btn btn-sec" id="btn-clear-stages">🗺 Stage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div class="overlay" id="gameover">
+    <div class="card narrow">
+      <div class="title" style="font-size:24px;background:linear-gradient(180deg,#ffd1d1,#ff5b7c);-webkit-background-clip:text;background-clip:text;color:transparent">LUMINE TUMBANG</div>
+      <div class="subtitle" id="go-desc">Coba lagi dari Checkpoint terakhir atau ulang dari awal.</div>
+      <div class="stats-grid">
+        <div class="stat-box"><b id="go-primo">0</b><span>Primogem</span></div>
+        <div class="stat-box"><b id="go-score">0</b><span>Skor</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-retry-cp">↺ Dari Checkpoint</button>
+        <button class="btn btn-sec" id="btn-go-stages">🗺 Pilih Stage</button>
+        <button class="btn btn-sec" id="btn-go-menu">⌂ Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORTRAIT PROMPT -->
+  <div id="rotateHint" class="active">
+    <div class="rot-box">
+      <div class="rot-icon">📱</div>
+      <h3 style="margin-bottom:6px;color:var(--gold2)">Putar HP ke Landscape</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Game platformer ini jauh lebih lega dimainkan dalam posisi mendatar.</p>
+      <button class="btn btn-cyan" id="btn-dismiss-rot">Tetap Lanjut</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+
+/* ==== KONFIGURASI SPRITE LUMINE (OPSIONAL) ====
+ * Kalau kamu punya gambar PNG 8-bit Lumine (misal lumine.png di folder yg sama),
+ * isi path-nya di bawah. Jika kosong (""), game memakai sprite pixel-art bawaan.
+ */
+const CUSTOM_LUMINE_SRC = "";
+let customLumineImg = null;
+if(CUSTOM_LUMINE_SRC){
+  const im = new Image();
+  im.onload = () => { customLumineImg = im; };
+  im.src = CUSTOM_LUMINE_SRC;
+}
+
+/* ==== CANVAS & VIEWPORT ==== */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const VH = 420, T = 40, ROWS = 11, GROUND_ROW = 9;
+let VW = 800, DPR = 1;
+
+function resize(){
+  const w = window.innerWidth, h = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(w * DPR);
+  canvas.height = Math.round(h * DPR);
+  VW = Math.round(VH * (w / Math.max(1, h)));
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ==== SAVE DATA ==== */
+const SAVE_KEY = 'genshin_bros_save_v1';
+let save = { totalPrimo: 0, stages: {} };
+try{
+  const raw = localStorage.getItem(SAVE_KEY);
+  if(raw) save = Object.assign(save, JSON.parse(raw));
+}catch(e){}
+function persist(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
+}
+
+/* ==== AUDIO ENGINE (Web Audio Chiptune & SFX) ==== */
+let audioCtx = null, muted = false, bgmTimer = null, bgmStep = 0;
+function unlockAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+  }
+  if(audioCtx && audioCtx.state === 'suspended'){
+    audioCtx.resume().catch(()=>{});
+  }
+}
+function tone(freq, dur=0.1, type='square', vol=0.06, slide=0){
+  if(muted || !audioCtx || audioCtx.state !== 'running') return;
+  try{
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, now);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), now + dur);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + dur);
+  }catch(e){}
+}
+const sfx = {
+  jump(){ tone(330,0.09,'square',0.055,210); },
+  glide(){ tone(520,0.12,'triangle',0.05,140); },
+  primo(streak=0){ const base = 740 + Math.min(streak,8)*45; tone(base,0.07,'sine',0.07); setTimeout(()=>tone(base*1.5,0.11,'triangle',0.06),45); },
+  bump(){ tone(150,0.08,'square',0.06,-60); },
+  break(){ tone(190,0.07,'sawtooth',0.07,-120); setTimeout(()=>tone(120,0.08,'square',0.05,-60),30); },
+  stomp(){ tone(220,0.09,'square',0.07,180); },
+  hurt(){ tone(210,0.18,'sawtooth',0.08,-140); },
+  cp(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.14,'triangle',0.07),i*65)); },
+  fate(){ [659,784,988,1318].forEach((f,i)=>setTimeout(()=>tone(f,0.13,'sine',0.07),i*55)); },
+  summon(){ [262,392,523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.22,'sawtooth',0.045,80),i*45)); },
+  clear(){ [523,659,784,659,1046].forEach((f,i)=>setTimeout(()=>tone(f,i===4?0.4:0.15,'triangle',0.08),i*105)); },
+  over(){ [392,349,330,262].forEach((f,i)=>setTimeout(()=>tone(f,0.2,'sawtooth',0.055,-30),i*130)); }
+};
+const BGM_SCALES = [
+  [523,659,784,659, 587,698,880,698, 523,659,1046,784, 587,784,659,523], // Mondstadt
+  [587,659,784,880, 1046,880,784,659, 523,659,784,587, 440,587,659,523], // Liyue
+  [440,523,659,523, 392,494,587,659, 440,587,784,659, 523,494,440,392], // Inazuma
+  [523,622,784,932, 1046,932,784,622, 466,622,784,698, 523,784,932,1046] // Sumeru
+];
+function startBgm(idx){
+  stopBgm();
+  const pat = BGM_SCALES[idx % BGM_SCALES.length];
+  bgmStep = 0;
+  bgmTimer = setInterval(()=>{
+    if(state !== 'playing' || muted || !audioCtx || audioCtx.state !== 'running') return;
+    const f = pat[bgmStep % pat.length];
+    tone(f * 0.5, 0.14, 'triangle', 0.022);
+    if(bgmStep % 2 === 0) tone(f, 0.09, 'square', 0.015);
+    bgmStep++;
+  }, 190);
+}
+function stopBgm(){ if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; } }
+
+/* ==== ALLY SUMMON DATA ==== */
+const ALLIES = {
+  venti:   { name:'VENTI',   color:'#2dd4bf', icon:'🌀', banner:'VENTI • Anemo Vortex! Tarik Semua Primo!', dur:6.5 },
+  zhongli: { name:'ZHONGLI', color:'#fbbf24', icon:'🛡', banner:'ZHONGLI • Jade Shield! Kebal & Hancurkan Blok!', dur:8.5 },
+    diluc:   { name:'DILUC',   color:'#fb7185', icon:'🔥', banner:'DILUC • Pyro Dawn! Sapu Bersih Musuh!', dur:2.0 },
+  raiden:  { name:'RAIDEN',  color:'#c084fc', icon:'⚡', banner:'RAIDEN • Electro Slash! 2x Primo & Speed!', dur:6.5 }
+};
+let selectedAlly = 'venti';
+
+/* ==== BIOME / STAGE DATA (4 VERY LONG STAGES) ==== */
+const STAGES = [
+  {
+    id:'1-1', name:'Whispering Woods', region:'Mondstadt',
+    skyTop:'#3fa9f5', skyBot:'#cbf0ff', hill1:'#4fa86c', hill2:'#2e7d52',
+    dirt:'#8c5838', dirtDark:'#633a24', grass:'#38b45c', brick:'#b4633a',
+    stone:'#6b7a8c', slimeColors:['#2dd4bf','#38bdf8'], part:'dandelion',
+    cardBg:'linear-gradient(135deg,#0f6b4b,#34a3c7)',
+    seed:101, targetTiles:196, lenLabel:'196m'
+  },
+  {
+    id:'1-2', name:'Guili Plains', region:'Liyue',
+    skyTop:'#d97706', skyBot:'#fde68a', hill1:'#b47a3e', hill2:'#7c4d24',
+    dirt:'#7c4e2d', dirtDark:'#4e2e18', grass:'#d99b26', brick:'#a3572a',
+    stone:'#7d705c', slimeColors:['#f59e0b','#ef4444'], part:'ginkgo',
+    cardBg:'linear-gradient(135deg,#92400e,#eab308)',
+    seed:202, targetTiles:216, lenLabel:'216m'
+  },
+  {
+    id:'1-3', name:'Narukami Dusk', region:'Inazuma',
+    skyTop:'#1e1345', skyBot:'#7c3aed', hill1:'#4c2a75', hill2:'#2d174d',
+    dirt:'#42325c', dirtDark:'#281c3a', grass:'#a855f7', brick:'#5b3a70',
+    stone:'#584e73', slimeColors:['#c084fc','#6366f1'], part:'sakura',
+    cardBg:'linear-gradient(135deg,#3b0764,#be185d)',
+    seed:303, targetTiles:232, lenLabel:'232m'
+  },
+  {
+    id:'1-4', name:'Sky Domain', region:'Sumeru',
+    skyTop:'#082f49', skyBot:'#10b981', hill1:'#136f63', hill2:'#0b423c',
+    dirt:'#2b4c57', dirtDark:'#1a313a', grass:'#2dd4bf', brick:'#2e6b62',
+    stone:'#4d6b73', slimeColors:['#10b981','#f43f5e'], part:'star',
+    cardBg:'linear-gradient(135deg,#064e3b,#0284c7)',
+    seed:404, targetTiles:252, lenLabel:'252m'
+  }
+];
+
+/* ==== DETERMINISTIC PRNG ==== */
+function mkRng(seed){
+  let s = seed >>> 0;
+  return ()=>{ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+/* ==== PIXEL ART SPRITE RENDERER ==== */
+const LUMINE_MAP = [
+  "....YYYYY...",
+  "...YYYFYYY..",
+  "..YYSSSSSYY.",
+  "..YYSEESEYY.",
+  ".YYYYSSSSYY.",
+  "..YY.WWWW...",
+  ".WWGWWWWWGG.",
+  "..GWWWWWWG..",
+  "...WWGGWW...",
+  "...W.WW.W...",
+  "..CC....CC.."
+];
+const PAL_L = {
+  Y:'#fde047', F:'#ffffff', S:'#ffd8b8', E:'#784b26',
+  W:'#f8fafc', G:'#f59e0b', C:'#60a5fa'
+};
+function drawPixelArt(map, pal, x, y, px, flip=false){
+  const rows = map.length, cols = map[0].length;
+  ctx.save();
+  if(flip){
+    ctx.translate(x + cols * px, y);
+    ctx.scale(-1, 1);
+  }else{
+    ctx.translate(x, y);
+  }
+  for(let r=0;r<rows;r++){
+    const row = map[r];
+    for(let c=0;c<cols;c++){
+      const ch = row[c];
+      if(ch === '.' || !pal[ch]) continue;
+      ctx.fillStyle = pal[ch];
+      ctx.fillRect(c*px, r*px, px, px);
+    }
+  }
+  ctx.restore();
+}
+
+function drawLumine(p, t){
+  if(p.invuln > 0 && Math.floor(t * 16) % 2 === 0) return;
+  const cx = Math.round(p.x - camX);
+  const cy = Math.round(p.y);
+  // Wind Glider wings saat melayang
+  if(p.gliding && p.vy > 0){
+    ctx.save();
+    ctx.translate(cx + p.w/2, cy + 4);
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath();
+    ctx.moveTo(0, 2); ctx.lineTo(-26, -12); ctx.lineTo(-18, 6); ctx.closePath();
+    ctx.moveTo(0, 2); ctx.lineTo(26, -12); ctx.lineTo(18, 6); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#a5f3fc';
+    ctx.fillRect(-19, -7, 12, 3); ctx.fillRect(7, -7, 12, 3);
+    ctx.restore();
+  }
+  // Aura Buff aktif
+  if(activeBuff){
+    ctx.save();
+    ctx.translate(cx + p.w/2, cy + p.h/2);
+    if(activeBuff.type === 'zhongli'){
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(251,191,36,.18)';
+      ctx.beginPath();
+      for(let i=0;i<6;i++){
+        const a = t*1.5 + i*Math.PI/3;
+        const hx = Math.cos(a)*28, hy = Math.sin(a)*28;
+        i===0 ? ctx.moveTo(hx,hy) : ctx.lineTo(hx,hy);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }else if(activeBuff.type === 'venti'){
+      ctx.strokeStyle = 'rgba(45,212,191,.75)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0,0, 26 + Math.sin(t*12)*3, t*6, t*6 + Math.PI*1.3); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,0, 34 + Math.cos(t*9)*3, -t*5, -t*5 + Math.PI*1.1); ctx.stroke();
+    }else if(activeBuff.type === 'raiden'){
+      ctx.strokeStyle = '#d8b4fe'; ctx.lineWidth = 2;
+      for(let i=0;i<3;i++){
+        const a = t*8 + i*2.1;
+        ctx.beginPath(); ctx.arc(Math.cos(a)*24, Math.sin(a)*24, 3, 0, Math.PI*2); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Syal fluttering
+  ctx.fillStyle = '#e0f2fe';
+  const dir = p.facing;
+  const sw = Math.sin(t * 14) * 3;
+  ctx.fillRect(cx + (dir>0 ? -6 : p.w-2), cy + 16 + sw*0.3, 10, 4);
+
+  if(customLumineImg){
+    ctx.save();
+    if(dir < 0){
+      ctx.translate(cx + p.w + 6, cy - 4);
+      ctx.scale(-1, 1);
+      ctx.drawImage(customLumineImg, 0, 0, p.w + 12, p.h + 4);
+    }else{
+      ctx.drawImage(customLumineImg, cx - 6, cy - 4, p.w + 12, p.h + 4);
+    }
+    ctx.restore();
+    return;
+  }
+
+  // Sprite pixel art bawaan
+  const bob = p.onGround && Math.abs(p.vx) > 20 ? Math.abs(Math.sin(t * 16)) * 2.5 : 0;
+  drawPixelArt(LUMINE_MAP, PAL_L, cx - 4, cy - bob, 3.2, dir < 0);
+  // Inteyvat hair glow
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(cx + (dir>0?18:6), cy - bob + 4, 4, 4);
+  // Animasi langkah kaki
+  if(p.onGround && Math.abs(p.vx) > 25){
+    const step = Math.sin(t * 18) > 0 ? 3 : -3;
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(cx + 5 + step, cy + p.h - 4, 6, 4);
+    ctx.fillRect(cx + 17 - step, cy + p.h - 4, 6, 4);
+  }
+}
+
+/* ==== WORLD STATE ==== */
+let state = 'menu'; // menu | stages | playing | pause | clear | gameover
+let stageIdx = 0, world = null, player = null, camX = 0, time = 0;
+let particles = [], popups = [], waves = [], orbs = [], items = [], ambients = [];
+let activeBuff = null, shake = 0, bannerTimer = 0, stageTime = 0, koCount = 0;
+let primoStreak = 0, streakTimer = 0, burst = 0, score = 0, runPrimo = 0;
+const BURST_MAX = 15;
+let lastCp = { x: 100, y: 260 };
+
+/* ==== LEVEL GENERATOR (SANGAT PANJANG + DIJAMIN BISA DILOMPATI) ==== */
+function buildLevel(idx){
+  const st = STAGES[idx];
+  const rng = mkRng(st.seed);
+  const cols = st.targetTiles;
+  const grid = Array.from({length: ROWS}, () => new Uint8Array(cols));
+  const usedMap = {};
+  const primos = [];
+  const enemies = [];
+  const movingPlats = [];
+  const checkpoints = [];
+  const props = [];
+
+  function setGround(c, fromRow=GROUND_ROW){
+    for(let r=fromRow;r<ROWS;r++) if(c>=0 && c<cols) grid[r][c] = 1;
+  }
+  function setTile(c, r, val){
+    if(c>=0 && c<cols && r>=0 && r<ROWS) grid[r][c] = val;
+  }
+  function addPrimoArc(c0, c1, topRow){
+    const mid = (c0 + c1) / 2;
+    for(let c=c0;c<=c1;c++){
+      const d = (c - mid) / Math.max(1, (c1 - c0) / 2);
+      const ry = topRow + d * d * 1.4;
+      primos.push({ x: c*T + T/2, y: ry*T + T/2, got:false, bob: c*0.6 });
+    }
+  }
+  function addPrimoRow(c0, c1, row){
+    for(let c=c0;c<=c1;c++) primos.push({ x: c*T + T/2, y: row*T + T/2, got:false, bob: c*0.5 });
+  }
+  function addSlime(c, row=GROUND_ROW-1){
+    const col = st.slimeColors[Math.floor(rng()*st.slimeColors.length)];
+    enemies.push({ type:'slime', x:c*T+4, y:row*T+10, w:32, h:30, vx:(rng()<0.5?-1:1)*(45+idx*8), vy:0, hp:1, alive:true, color:col, minX:(c-4)*T, maxX:(c+4)*T, hopT:rng()*1.2 });
+  }
+  function addHili(c, row=GROUND_ROW-1){
+    enemies.push({ type:'hilichurl', x:c*T+4, y:row*T+2, w:30, h:38, vx:(rng()<0.5?-1:1)*(72+idx*10), vy:0, hp:1, alive:true, minX:(c-5)*T, maxX:(c+5)*T });
+  }
+  function addMage(c, row=GROUND_ROW-3){
+    enemies.push({ type:'mage', x:c*T+4, y:row*T, w:32, h:38, vx:0, vy:0, baseY:row*T, hp:1, alive:true, fireT:1.4+rng()*1.2, color:st.slimeColors[0] });
+  }
+
+  // Start safe zone (0..11)
+  for(let c=0;c<12;c++) setGround(c);
+  setTile(6, 6, 3);
+  setTile(7, 6, 2); setTile(8, 6, 3);
+  addPrimoRow(4, 9, 5);
+  props.push({ c:3, kind:'tree' });
+
+  let cur = 12;
+  const cp1At = Math.floor(cols * 0.34);
+  const cp2At = Math.floor(cols * 0.67);
+  let didCp1 = false, didCp2 = false;
+
+  while(cur < cols - 18){
+    if(!didCp1 && cur >= cp1At){
+      for(let c=cur;c<cur+8;c++) setGround(c);
+      checkpoints.push({ x:(cur+3)*T + T/2, y:GROUND_ROW*T, hit:false, label:'Checkpoint 1' });
+      setTile(cur+5, 6, 3);
+      props.push({ c:cur+1, kind:'pillar' });
+      didCp1 = true; cur += 8; continue;
+    }
+    if(!didCp2 && cur >= cp2At){
+      for(let c=cur;c<cur+8;c++) setGround(c);
+      checkpoints.push({ x:(cur+3)*T + T/2, y:GROUND_ROW*T, hit:false, label:'Checkpoint 2' });
+      setTile(cur+5, 6, 3);
+      props.push({ c:cur+6, kind:'tree' });
+      didCp2 = true; cur += 8; continue;
+    }
+
+    const roll = Math.floor(rng() * 7);
+    if(roll === 0){
+      const gap = idx >= 2 && rng() < 0.45 ? 3 : 2;
+      for(let c=cur;c<cur+3;c++) setGround(c);
+      addPrimoArc(cur+2, cur+3+gap, 6);
+      cur += 3 + gap;
+      for(let c=cur;c<cur+5;c++) setGround(c);
+      if(rng() < 0.7) addSlime(cur+2);
+      setTile(cur+3, 6, 3);
+      cur += 5;
+    }else if(roll === 1){
+      const len = 11;
+      for(let c=cur;c<cur+len;c++) setGround(c);
+      for(let i=0;i<3;i++) setTile(cur+2+i, GROUND_ROW-1-i, 4);
+      setTile(cur+5, 6, 2); setTile(cur+6, 6, 3); setTile(cur+7, 6, 2);
+      addPrimoArc(cur+4, cur+8, 3.6);
+      addHili(cur+8);
+      props.push({ c:cur+1, kind:'tree' });
+      cur += len;
+    }else if(roll === 2){
+      const len = 12;
+      for(let c=cur;c<cur+len;c++) setGround(c);
+      for(let c=cur+2;c<cur+9;c++){
+        setTile(c, 6, c%3===0 ? 3 : 2);
+      }
+      addPrimoRow(cur+2, cur+8, 4.6);
+      addPrimoRow(cur+3, cur+7, 3.4);
+      addSlime(cur+4); addHili(cur+8);
+      cur += len;
+    }else if(roll === 3){
+      const w = 10;
+      for(let c=cur;c<cur+2;c++) setGround(c);
+      movingPlats.push({
+        baseX:(cur+4)*T, baseY:7.2*T, x:(cur+4)*T, y:7.2*T,
+        w:84, h:16, ampX:64, ampY:0, speed:1.8 + idx*0.22, phase:rng()*6.28, dx:0, dy:0
+      });
+      addPrimoArc(cur+2, cur+7, 5);
+      for(let c=cur+w-2;c<cur+w;c++) setGround(c);
+      cur += w;
+    }else if(roll === 4){
+      const len = 11;
+      for(let c=cur;c<cur+len;c++) setGround(c);
+      addSlime(cur+2);
+      addHili(cur+5);
+      if(idx >= 1) addSlime(cur+8);
+      setTile(cur+3, 6, 3);
+      setTile(cur+7, 6, 3);
+      addPrimoRow(cur+4, cur+6, 7.2);
+      props.push({ c:cur+9, kind:'pillar' });
+      cur += len;
+    }else if(roll === 5){
+      const len = 12;
+      for(let c=cur;c<cur+len;c++) setGround(c);
+      setTile(cur+1, 7, 4); setTile(cur+2, 7, 4);
+      setTile(cur+4, 5, 4); setTile(cur+5, 5, 4); setTile(cur+6, 5, 4);
+      setTile(cur+8, 7, 4); setTile(cur+9, 7, 4);
+      addPrimoRow(cur+4, cur+6, 3.6);
+      if(idx >= 1 || rng() < 0.45) addMage(cur+9, 5.2);
+      else addSlime(cur+6);
+      setTile(cur+5, 2, 3);
+      cur += len;
+    }else{
+      const w = 11;
+      for(let c=cur;c<cur+3;c++) setGround(c);
+      movingPlats.push({
+        baseX:(cur+4.5)*T, baseY:6.6*T, x:(cur+4.5)*T, y:6.6*T,
+        w:76, h:16, ampX:0, ampY:52, speed:1.7 + idx*0.2, phase:rng()*6.28, dx:0, dy:0
+      });
+      setTile(cur+6, 4, 2); setTile(cur+7, 4, 3);
+      addPrimoRow(cur+4, cur+7, 2.7);
+      for(let c=cur+8;c<cur+w;c++) setGround(c);
+      props.push({ c:cur+9, kind:'tree' });
+      cur += w;
+    }
+  }
+
+  // Final Staircase + Goal Plaza
+  for(let c=cur;c<cols;c++) setGround(c);
+  for(let i=0;i<4;i++){
+    for(let h=0;h<=i;h++) setTile(cur+2+i, GROUND_ROW-1-h, 4);
+  }
+  addPrimoArc(cur+2, cur+8, 3.5);
+  const goalX = (cols - 7) * T;
+  props.push({ c:cols-4, kind:'pillar' });
+
+  ambients = [];
+  for(let i=0;i<36;i++){
+    ambients.push({
+      x: rng()*950, y: rng()*VH,
+      s: 2 + rng()*3, spX: 12 + rng()*25, spY: 10 + rng()*20, ph: rng()*6.28
+    });
+  }
+
+  return {
+    st, cols, grid, usedMap, primos, enemies, movingPlats, checkpoints, props,
+    goalX, totalPrimos: primos.length, w: cols * T
+  };
+}
+
+function getTile(c, r){
+  if(!world || r < 0) return 0;
+  if(r >= ROWS) return 0;
+  if(c < 0 || c >= world.cols) return 4;
+  return world.grid[r][c];
+}
+function isSolid(val){ return val === 1 || val === 2 || val === 3 || val === 4 || val === 5; }
+
+/* ==== INIT / START STAGE ==== */
+function resetPlayer(x, y){
+  player = {
+    x, y, w:28, h:38, vx:0, vy:0, facing:1,
+    onGround:false, jumps:0, maxJumps:2, gliding:false,
+    coyote:0, jumpBuf:0, hp:3, maxHp:3, invuln:0, onPlat:null
+  };
+}
+function startStage(idx){
+  unlockAudio();
+  stageIdx = idx;
+  world = buildLevel(idx);
+  lastCp = { x: 80, y: GROUND_ROW*T - 42 };
+  resetPlayer(lastCp.x, lastCp.y);
+  camX = 0; particles = []; popups = []; waves = []; orbs = []; items = [];
+  activeBuff = null; burst = 0; stageTime = 0; koCount = 0;
+  primoStreak = 0; streakTimer = 0; shake = 0; score = 0; runPrimo = 0;
+  state = 'playing';
+  setOverlay(null);
+  document.getElementById('hud').style.display = 'flex';
+  document.getElementById('touch').style.display = 'flex';
+  document.getElementById('prog-track').style.display = 'block';
+  document.getElementById('hud-stage').textContent = world.st.id;
+  showBanner(world.st.id + ' • ' + world.st.region + ': ' + world.st.name);
+  startBgm(idx);
+  updateHud();
+}
+function respawnAtCheckpoint(){
+  resetPlayer(lastCp.x, lastCp.y);
+  player.invuln = 1.6;
+  orbs = []; waves = [];
+  camX = Math.max(0, Math.min(world.w - VW, player.x - VW * 0.35));
+  if(state === 'gameover'){
+    state = 'playing';
+    setOverlay(null);
+    document.getElementById('hud').style.display = 'flex';
+    document.getElementById('touch').style.display = 'flex';
+    document.getElementById('prog-track').style.display = 'block';
+    startBgm(stageIdx);
+  }
+  updateHud();
+}
+/* ==== FX HELPERS ==== */
+function addPopup(x, y, txt, color='#fff'){
+  popups.push({ x, y, txt, color, life:0.9 });
+}
+function burstParticles(x, y, color, count=10, spd=150){
+  for(let i=0;i<count;i++){
+    const a = Math.random()*Math.PI*2;
+    const sp = spd*(0.35 + Math.random()*0.75);
+    particles.push({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 40, life:0.35+Math.random()*0.35, color, s:3+Math.random()*3 });
+  }
+}
+function showBanner(txt){
+  const el = document.getElementById('banner');
+  el.textContent = txt;
+  el.classList.add('show');
+  bannerTimer = 2.4;
+}
+
+/* ==== SUMMON CHARACTER BURST ==== */
+function triggerSummon(){
+  if(state !== 'playing') return;
+  if(burst < BURST_MAX){
+    addPopup(player.x+14, player.y-10, 'Kumpulkan Primo!', '#fde047');
+    return;
+  }
+  burst = 0;
+  const a = ALLIES[selectedAlly];
+  sfx.summon();
+  shake = 9;
+  showBanner(a.banner);
+  burstParticles(player.x+14, player.y+18, a.color, 26, 260);
+
+  if(selectedAlly === 'venti'){
+    activeBuff = { type:'venti', time:a.dur, max:a.dur };
+  }else if(selectedAlly === 'zhongli'){
+    activeBuff = { type:'zhongli', time:a.dur, max:a.dur };
+  }else if(selectedAlly === 'diluc'){
+    waves.push({
+      x: player.x + 12, y: player.y - 80, w: 68, h: 210,
+      vx: player.facing * 540, color: '#fb7185', life: 1.8, kind:'pyro'
+    });
+    activeBuff = { type:'diluc', time:0.8, max:0.8 };
+  }else if(selectedAlly === 'raiden'){
+    activeBuff = { type:'raiden', time:a.dur, max:a.dur };
+    for(const e of world.enemies){
+      if(e.alive && Math.abs(e.x - player.x) < VW * 0.62){
+        killEnemy(e, true);
+        burstParticles(e.x+16, e.y+16, '#d8b4fe', 16, 220);
+      }
+    }
+    orbs = orbs.filter(o => Math.abs(o.x - player.x) > VW * 0.55);
+  }
+  updateHud();
+}
+
+function killEnemy(e, fromPower=false){
+  if(!e.alive) return;
+  e.alive = false;
+  koCount++;
+  const pts = fromPower ? 200 : 120;
+  score += pts;
+  sfx.stomp();
+  burstParticles(e.x + e.w/2, e.y + e.h/2, e.color || '#fde047', 12, 170);
+  addPopup(e.x + e.w/2, e.y, '+' + pts, '#fef08a');
+}
+
+/* ==== INPUT (MULTI-TOUCH & KEYBOARD) ==== */
+const input = { left:false, right:false, jumpHeld:false };
+const ptrMap = new Map();
+const keys = { left:false, right:false };
+
+function bindBtn(id, act){
+  const el = document.getElementById(id);
+  el.addEventListener('pointerdown', e=>{
+    e.preventDefault(); unlockAudio();
+    ptrMap.set(e.pointerId, act);
+    el.classList.add('active');
+    if(act === 'jump') pressJump();
+    else if(act === 'summon') triggerSummon();
+    else syncDir();
+  });
+}
+function releasePtr(e){
+  const act = ptrMap.get(e.pointerId);
+  if(!act) return;
+  ptrMap.delete(e.pointerId);
+  document.getElementById('btn-' + act)?.classList.remove('active');
+  if(act === 'jump'){
+    input.jumpHeld = Array.from(ptrMap.values()).includes('jump');
+    if(!input.jumpHeld && player) player.gliding = false;
+  }
+  syncDir();
+}
+function syncDir(){
+  const vals = Array.from(ptrMap.values());
+  input.left = vals.includes('left') || keys.left;
+  input.right = vals.includes('right') || keys.right;
+}
+function pressJump(){
+  if(player && state === 'playing'){
+    player.jumpBuf = 0.13;
+    input.jumpHeld = true;
+  }
+}
+['left','right','jump','summon'].forEach(a=>bindBtn('btn-'+a, a));
+window.addEventListener('pointerup', releasePtr);
+window.addEventListener('pointercancel', releasePtr);
+
+window.addEventListener('keydown', e=>{
+  if(e.repeat && ['Space','ArrowUp','KeyW','KeyJ','ShiftLeft','ShiftRight'].includes(e.code)) return;
+  if(['ArrowLeft','KeyA'].includes(e.code)){ keys.left = true; syncDir(); }
+  if(['ArrowRight','KeyD'].includes(e.code)){ keys.right = true; syncDir(); }
+  if(['Space','ArrowUp','KeyW'].includes(e.code)){ unlockAudio(); pressJump(); e.preventDefault(); }
+  if(['ShiftLeft','ShiftRight','KeyJ','KeyK','Enter'].includes(e.code) && state==='playing'){ unlockAudio(); triggerSummon(); }
+  if(e.code==='Digit1') selectAlly('venti');
+  if(e.code==='Digit2') selectAlly('zhongli');
+  if(e.code==='Digit3') selectAlly('diluc');
+  if(e.code==='Digit4') selectAlly('raiden');
+  if(e.code==='Escape' || e.code==='KeyP'){
+    if(state==='playing' || state==='pause') togglePause();
+  }
+});
+window.addEventListener('keyup', e=>{
+  if(['ArrowLeft','KeyA'].includes(e.code)){ keys.left = false; syncDir(); }
+  if(['ArrowRight','KeyD'].includes(e.code)){ keys.right = false; syncDir(); }
+  if(['Space','ArrowUp','KeyW'].includes(e.code)){
+    input.jumpHeld = false;
+    if(player) player.gliding = false;
+  }
+});
+
+/* ==== HUD & ALLY SELECT ==== */
+function updateHud(){
+  if(!player || !world) return;
+  document.getElementById('hud-hearts').textContent = '♥'.repeat(Math.max(0,player.hp)) + '♡'.repeat(Math.max(0,player.maxHp - player.hp));
+  document.getElementById('hud-primo').textContent = runPrimo;
+  document.getElementById('hud-score').textContent = score;
+  const pct = Math.min(100, Math.round((burst / BURST_MAX) * 100));
+  document.getElementById('burst-pct').textContent = pct >= 100 ? 'SIAP!' : pct + '%';
+  document.getElementById('burst-fill').style.width = pct + '%';
+  document.getElementById('burst-bar').classList.toggle('ready', pct >= 100);
+  const a = ALLIES[selectedAlly];
+  document.getElementById('burst-name').textContent = a.name;
+  document.getElementById('sum-ico').textContent = a.icon;
+  document.getElementById('sum-lbl').textContent = pct >= 100 ? 'SUMMON!' : pct + '%';
+  const sb = document.getElementById('btn-summon');
+  sb.classList.toggle('ready', pct >= 100);
+  sb.style.borderColor = pct >= 100 ? a.color : 'rgba(246,200,95,.4)';
+  const prog = Math.max(0, Math.min(100, (player.x / world.goalX) * 100));
+  document.getElementById('prog-fill').style.width = prog + '%';
+}
+function selectAlly(key){
+  selectedAlly = key;
+  document.querySelectorAll('.ally-btn').forEach(b=>b.classList.toggle('sel', b.dataset.ally===key));
+  updateHud();
+}
+document.querySelectorAll('.ally-btn').forEach(b=>b.addEventListener('click', ()=>{ unlockAudio(); selectAlly(b.dataset.ally); }));
+
+/* ==== MAIN UPDATE LOOP ==== */
+function step(dt){
+  time += dt;
+  if(bannerTimer > 0){
+    bannerTimer -= dt;
+    if(bannerTimer <= 0) document.getElementById('banner').classList.remove('show');
+  }
+  if(state === 'menu' || state === 'stages'){
+    camX = (time * 38) % Math.max(100, (world ? world.w - VW : 1200));
+    stepAmbient(dt);
+    return;
+  }
+  if(state !== 'playing') return;
+
+  stageTime += dt;
+  if(streakTimer > 0){ streakTimer -= dt; if(streakTimer <= 0) primoStreak = 0; }
+  if(shake > 0) shake = Math.max(0, shake - dt * 28);
+  if(player.invuln > 0) player.invuln -= dt;
+
+  if(activeBuff){
+    activeBuff.time -= dt;
+    if(activeBuff.time <= 0) activeBuff = null;
+  }
+
+  for(const pl of world.movingPlats){
+    const ox = pl.x, oy = pl.y;
+    const s = Math.sin(time * pl.speed + pl.phase);
+    pl.x = pl.baseX + s * pl.ampX;
+    pl.y = pl.baseY + s * pl.ampY;
+    pl.dx = pl.x - ox;
+    pl.dy = pl.y - oy;
+  }
+
+  const p = player;
+  if(p.onPlat){
+    p.x += p.onPlat.dx;
+    p.y = p.onPlat.y - p.h;
+  }
+  const speed = 248 * (activeBuff?.type === 'raiden' ? 1.32 : 1);
+  const move = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  if(move !== 0){
+    p.vx += (move * speed - p.vx) * Math.min(1, dt * 15);
+    p.facing = move;
+  }else{
+    p.vx *= Math.pow(0.001, dt);
+    if(Math.abs(p.vx) < 4) p.vx = 0;
+  }
+
+  if(p.onGround){ p.coyote = 0.11; p.jumps = 0; p.gliding = false; }
+  else p.coyote = Math.max(0, p.coyote - dt);
+  if(p.jumpBuf > 0) p.jumpBuf -= dt;
+
+  if(p.jumpBuf > 0){
+    if(p.coyote > 0){
+      p.vy = activeBuff?.type === 'venti' ? -635 : -575;
+      p.onGround = false; p.coyote = 0; p.jumps = 1; p.jumpBuf = 0; p.onPlat = null;
+      sfx.jump();
+      burstParticles(p.x+p.w/2, p.y+p.h, '#e2e8f0', 6, 90);
+    }else if(p.jumps < p.maxJumps){
+      p.vy = activeBuff?.type === 'venti' ? -560 : -495;
+      p.jumps = 2; p.jumpBuf = 0; p.gliding = true;
+      sfx.glide();
+      burstParticles(p.x+p.w/2, p.y+p.h/2, '#67e8f9', 8, 110);
+    }
+  }
+
+  const grav = (input.jumpHeld && p.vy > 0 && (p.jumps >= 2 || activeBuff?.type === 'venti'))
+    ? 440 : (p.vy < 0 && !input.jumpHeld ? 2450 : 1520);
+  p.vy = Math.min(760, p.vy + grav * dt);
+
+  // Horizontal collision
+  p.x += p.vx * dt;
+  const xMin = Math.floor(p.x / T), xMax = Math.floor((p.x + p.w - 0.01) / T);
+  const yMin = Math.floor((p.y + 3) / T), yMax = Math.floor((p.y + p.h - 3) / T);
+  for(let r=yMin;r<=yMax;r++){
+    for(let c=xMin;c<=xMax;c++){
+      const tv = getTile(c, r);
+      if(!isSolid(tv)) continue;
+      if(tv === 2 && activeBuff?.type === 'zhongli'){
+        world.grid[r][c] = 0;
+        sfx.break(); score += 50; shake = 4;
+        burstParticles(c*T+20, r*T+20, world.st.brick, 10, 180);
+        continue;
+      }
+      if(p.vx > 0) p.x = c * T - p.w;
+      else if(p.vx < 0) p.x = (c + 1) * T;
+      p.vx = 0;
+    }
+  }
+
+  // Vertical collision
+  const prevBottom = p.y + p.h;
+  p.y += p.vy * dt;
+  p.onGround = false;
+  p.onPlat = null;
+  const vxMin = Math.floor((p.x + 3) / T), vxMax = Math.floor((p.x + p.w - 3) / T);
+  const vyMin = Math.floor(p.y / T), vyMax = Math.floor((p.y + p.h - 0.01) / T);
+  for(let r=vyMin;r<=vyMax;r++){
+    for(let c=vxMin;c<=vxMax;c++){
+      const tv = getTile(c, r);
+      if(!isSolid(tv)) continue;
+      if(p.vy >= 0){
+        p.y = r * T - p.h; p.vy = 0; p.onGround = true;
+      }else if(p.vy < 0){
+        p.y = (r + 1) * T; p.vy = 0;
+        hitBlockFromBelow(c, r, tv);
+      }
+    }
+  }
+
+  // Moving platforms
+  if(p.vy >= 0){
+    for(const pl of world.movingPlats){
+      const overlapX = p.x + p.w > pl.x + 4 && p.x < pl.x + pl.w - 4;
+      if(overlapX && prevBottom <= pl.y - pl.dy + 12 && p.y + p.h >= pl.y){
+        p.y = pl.y - p.h; p.vy = 0; p.onGround = true; p.onPlat = pl;
+      }
+    }
+  }
+
+  if(p.y > VH + 80) hurtPlayer(true);
+
+  // Primogems + Venti magnet
+  const mag = activeBuff?.type === 'venti' ? 320 : 0;
+  for(const pr of world.primos){
+    if(pr.got) continue;
+    const dx = (p.x + p.w/2) - pr.x;
+    const dy = (p.y + p.h/2) - pr.y;
+    const dist = Math.hypot(dx, dy);
+    if(mag > 0 && dist < mag){
+      pr.x += (dx / Math.max(1,dist)) * 390 * dt;
+      pr.y += (dy / Math.max(1,dist)) * 390 * dt;
+    }
+    if(dist < 26){
+      pr.got = true;
+      const mult = activeBuff?.type === 'raiden' ? 2 : 1;
+      runPrimo += mult; score += 50 * mult;
+      if(burst < BURST_MAX) burst = Math.min(BURST_MAX, burst + 1);
+      primoStreak++; streakTimer = 1.1;
+      sfx.primo(primoStreak);
+      burstParticles(pr.x, pr.y, '#a5f3fc', 5, 95);
+    }
+  }
+
+  // Intertwined Fate items
+  for(const it of items){
+    if(it.got) continue;
+    if(it.vy < 0){ it.y += it.vy * dt; it.vy += 260 * dt; }
+    if(Math.hypot((p.x+p.w/2)-it.x, (p.y+p.h/2)-it.y) < 30){
+      it.got = true;
+      burst = BURST_MAX; runPrimo += 3; score += 250;
+      sfx.fate();
+      addPopup(it.x, it.y-12, 'FATE! BURST PENUH', '#f472b6');
+      burstParticles(it.x, it.y, '#f472b6', 18, 200);
+    }
+  }
+
+  // Checkpoints
+  for(const cp of world.checkpoints){
+    if(!cp.hit && Math.abs(p.x - cp.x) < 34){
+      cp.hit = true;
+      lastCp = { x: cp.x - 14, y: cp.y - 44 };
+      p.hp = Math.min(p.maxHp, p.hp + 1);
+      sfx.cp();
+      showBanner('✦ ' + cp.label + ' Aktif! (+1 ♥)');
+      burstParticles(cp.x, cp.y - 48, '#2dd4bf', 20, 170);
+    }
+  }
+
+  // Enemies
+  for(const e of world.enemies){
+    if(!e.alive) continue;
+    if(e.type === 'slime' || e.type === 'hilichurl'){
+      e.x += e.vx * dt;
+      if(e.x < e.minX || e.x > e.maxX) e.vx *= -1;
+      const frontC = Math.floor((e.x + (e.vx>0?e.w+2:-2)) / T);
+      const bodyR = Math.floor((e.y + e.h/2) / T);
+      const floorR = Math.floor((e.y + e.h + 4) / T);
+      if(isSolid(getTile(frontC, bodyR)) || !isSolid(getTile(frontC, floorR))) e.vx *= -1;
+      if(e.type === 'slime'){ e.hopT -= dt; if(e.hopT <= 0) e.hopT = 1.1; }
+    }else if(e.type === 'mage'){
+      e.y = e.baseY + Math.sin(time * 2.6 + e.x * 0.01) * 14;
+      if(Math.abs(e.x - p.x) < 420){
+        e.fireT -= dt;
+        if(e.fireT <= 0){
+          e.fireT = 2.6;
+          orbs.push({ x:e.x+16, y:e.y+18, vx:(p.x < e.x ? -1 : 1)*210, color:e.color, life:2.8 });
+        }
+      }
+    }
+    if(rectsOverlap(p.x, p.y, p.w, p.h, e.x, e.y, e.w, e.h)){
+      if(activeBuff?.type === 'zhongli' || activeBuff?.type === 'raiden'){
+        killEnemy(e, true);
+      }else if(p.vy > 0 && prevBottom <= e.y + 20){
+        killEnemy(e, false);
+        p.vy = input.jumpHeld ? -500 : -360;
+        p.jumps = 1;
+      }else{
+        hurtPlayer(false);
+      }
+    }
+  }
+
+  // Pyro Waves (Diluc)
+  for(const w of waves){
+    w.x += w.vx * dt; w.life -= dt;
+    for(const e of world.enemies){
+      if(e.alive && rectsOverlap(w.x, w.y, w.w, w.h, e.x, e.y, e.w, e.h)) killEnemy(e, true);
+    }
+    orbs = orbs.filter(o => !rectsOverlap(w.x, w.y, w.w, w.h, o.x-8, o.y-8, 16, 16));
+    if(Math.random() < 0.7) burstParticles(w.x+w.w/2, w.y + Math.random()*w.h, '#fb923c', 1, 80);
+  }
+  waves = waves.filter(w => w.life > 0);
+
+  // Enemy Orbs
+  for(const o of orbs){
+    o.x += o.vx * dt; o.life -= dt;
+    if(Math.hypot((p.x+p.w/2)-o.x, (p.y+p.h/2)-o.y) < 18){
+      o.life = 0;
+      if(activeBuff?.type !== 'zhongli') hurtPlayer(false);
+      else burstParticles(o.x, o.y, '#fbbf24', 8, 120);
+    }
+  }
+  orbs = orbs.filter(o => o.life > 0);
+
+  if(p.x + p.w > world.goalX) finishStage();
+
+  const targetCam = p.x - VW * 0.36 + p.facing * 45;
+  camX += (targetCam - camX) * Math.min(1, dt * 6.5);
+  camX = Math.max(0, Math.min(Math.max(0, world.w - VW), camX));
+
+  stepParticles(dt);
+  stepAmbient(dt);
+  updateHud();
+}
+
+function hitBlockFromBelow(c, r, tv){
+  if(tv === 3){
+    world.grid[r][c] = 5;
+    if(Math.random() < 0.45){
+      items.push({ x:c*T+20, y:r*T-10, vy:-140, got:false });
+      sfx.bump();
+    }else{
+      runPrimo += 3; score += 150;
+      burst = Math.min(BURST_MAX, burst + 3);
+      sfx.primo(5);
+      addPopup(c*T+20, r*T-10, '+3 PRIMO!', '#67e8f9');
+      burstParticles(c*T+20, r*T-4, '#67e8f9', 10, 140);
+    }
+    shake = 3;
+  }else if(tv === 2 && activeBuff?.type === 'zhongli'){
+    world.grid[r][c] = 0; sfx.break(); score += 40;
+    burstParticles(c*T+20, r*T+20, world.st.brick, 10, 180);
+  }else{
+    sfx.bump();
+  }
+}
+
+function hurtPlayer(fell){
+  if(player.invuln > 0 && !fell) return;
+  player.hp--;
+  sfx.hurt(); shake = 8;
+  burstParticles(player.x+14, player.y+18, '#ff5b7c', 14, 180);
+  if(player.hp <= 0){
+    state = 'gameover';
+    stopBgm(); sfx.over();
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('touch').style.display = 'none';
+    document.getElementById('prog-track').style.display = 'none';
+    document.getElementById('go-primo').textContent = runPrimo;
+    document.getElementById('go-score').textContent = score;
+    setOverlay('gameover');
+    return;
+  }
+  if(fell){
+    respawnAtCheckpoint();
+    addPopup(player.x+14, player.y-12, '-1 ♥', '#ff5b7c');
+  }else{
+    player.invuln = 1.6;
+    player.vy = -260;
+    player.vx = -player.facing * 180;
+    addPopup(player.x+14, player.y-12, 'Aduh!', '#ff8fa3');
+  }
+  updateHud();
+}
+
+function finishStage(){
+  state = 'clear';
+  stopBgm(); sfx.clear();
+  const ratio = runPrimo / Math.max(1, world.totalPrimos);
+  const stars = ratio >= 0.55 ? 3 : (ratio >= 0.25 ? 2 : 1);
+  save.totalPrimo += runPrimo;
+  const prev = save.stages[world.st.id] || { stars:0, bestScore:0 };
+  save.stages[world.st.id] = {
+    stars: Math.max(prev.stars, stars),
+    bestScore: Math.max(prev.bestScore, score)
+  };
+  persist();
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('touch').style.display = 'none';
+  document.getElementById('prog-track').style.display = 'none';
+  document.getElementById('clear-name').textContent = world.st.id + ' • ' + world.st.region + ' — ' + world.st.name;
+  document.getElementById('clear-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('cl-primo').textContent = runPrimo;
+  document.getElementById('cl-score').textContent = score;
+  document.getElementById('cl-ko').textContent = koCount;
+  document.getElementById('cl-time').textContent = Math.floor(stageTime) + 's';
+  document.getElementById('btn-next-stage').style.display = stageIdx < STAGES.length - 1 ? 'inline-flex' : 'none';
+  setOverlay('clear');
+}
+
+function rectsOverlap(ax,ay,aw,ah,bx,by,bw,bh){
+  return ax < bx+bw && ax+aw > bx && ay < by+bh && ay+ah > by;
+}
+function stepParticles(dt){
+  for(const pt of particles){
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 420 * dt; pt.life -= dt;
+  }
+  particles = particles.filter(pt => pt.life > 0);
+  for(const pp of popups){ pp.y -= 36 * dt; pp.life -= dt; }
+  popups = popups.filter(pp => pp.life > 0);
+}
+function stepAmbient(dt){
+  for(const am of ambients){
+    am.x -= am.spX * dt;
+    am.y += (am.spY + Math.sin(time*2 + am.ph)*10) * dt;
+    if(am.x < -10) am.x = VW + 10;
+    if(am.y > VH + 10) am.y = -10;
+  }
+}
+
+/* ==== RENDERER ==== */
+function render(){
+  const sw = canvas.width, sh = canvas.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, sw, sh);
+  const scale = sh / VH;
+  ctx.setTransform(scale, 0, 0, scale, (shake ? (Math.random()-0.5)*shake*scale : 0), (shake ? (Math.random()-0.5)*shake*scale : 0));
+
+  const st = world ? world.st : STAGES[0];
+  const sky = ctx.createLinearGradient(0, 0, 0, VH);
+  sky.addColorStop(0, st.skyTop);
+  sky.addColorStop(1, st.skyBot);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, VW, VH);
+
+  if(st.region === 'Inazuma'){
+    ctx.fillStyle = 'rgba(255,245,220,.92)';
+    ctx.beginPath(); ctx.arc(VW*0.8, 72, 26, 0, Math.PI*2); ctx.fill();
+  }else if(st.region === 'Sumeru'){
+    ctx.fillStyle = 'rgba(52,211,153,.2)';
+    ctx.beginPath(); ctx.ellipse(VW*0.5, 90, VW*0.55, 42, -0.06, 0, Math.PI*2); ctx.fill();
+  }else{
+    ctx.fillStyle = st.region === 'Liyue' ? 'rgba(255,235,160,.85)' : 'rgba(255,255,230,.85)';
+    ctx.beginPath(); ctx.arc(VW*0.78, 76, 30, 0, Math.PI*2); ctx.fill();
+  }
+
+  drawHills(st.hill1, 0.16, 265, 58, 170);
+  drawHills(st.hill2, 0.34, 305, 36, 130);
+
+  for(const am of ambients){
+    ctx.fillStyle = st.part === 'sakura' ? 'rgba(255,182,213,.8)'
+      : st.part === 'ginkgo' ? 'rgba(253,224,71,.78)'
+      : st.part === 'star' ? 'rgba(255,255,255,.85)'
+      : 'rgba(255,255,255,.65)';
+    ctx.fillRect(am.x % (VW + 20), am.y, am.s, am.s);
+  }
+
+  if(!world) return;
+
+  for(const pr of world.props){
+    const px = pr.c * T - camX;
+    if(px < -80 || px > VW + 80) continue;
+    if(pr.kind === 'tree'){
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(px + 14, GROUND_ROW*T - 60, 12, 60);
+      ctx.fillStyle = st.region === 'Inazuma' ? '#f472b6' : st.region === 'Liyue' ? '#facc15' : '#22c55e';
+      ctx.beginPath(); ctx.arc(px + 20, GROUND_ROW*T - 72, 28, 0, Math.PI*2); ctx.fill();
+    }else{
+      ctx.fillStyle = st.stone;
+      ctx.fillRect(px + 8, GROUND_ROW*T - 88, 22, 88);
+      ctx.fillStyle = 'rgba(255,255,255,.25)';
+      ctx.fillRect(px + 12, GROUND_ROW*T - 80, 6, 70);
+    }
+  }
+
+  const c0 = Math.max(0, Math.floor(camX / T) - 1);
+  const c1 = Math.min(world.cols - 1, Math.ceil((camX + VW) / T) + 1);
+  for(let r=0;r<ROWS;r++){
+    for(let c=c0;c<=c1;c++){
+      const tv = world.grid[r][c];
+      if(tv === 0) continue;
+      const x = Math.round(c * T - camX), y = r * T;
+      if(tv === 1){
+        ctx.fillStyle = r === GROUND_ROW ? st.grass : (r % 2 === 0 ? st.dirt : st.dirtDark);
+        ctx.fillRect(x, y, T, T);
+        if(r === GROUND_ROW){
+          ctx.fillStyle = st.dirt; ctx.fillRect(x, y + 10, T, T - 10);
+          ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(x, y, T, 4);
+        }
+      }else if(tv === 2){
+        ctx.fillStyle = st.brick; ctx.fillRect(x+1, y+1, T-2, T-2);
+        ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.strokeRect(x+1, y+1, T-2, T-2);
+        ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x+2, y+2, T-4, 4);
+      }else if(tv === 3){
+        const pulse = Math.sin(time * 7 + c) * 0.15 + 0.85;
+        ctx.fillStyle = `rgba(245,158,11,${pulse})`; ctx.fillRect(x+1, y+1, T-2, T-2);
+        ctx.strokeStyle = '#fff9db'; ctx.lineWidth = 2; ctx.strokeRect(x+2, y+2, T-4, T-4);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('?', x + T/2, y + 27);
+      }else if(tv === 4){
+        ctx.fillStyle = st.stone; ctx.fillRect(x, y, T, T);
+        ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.strokeRect(x+1, y+1, T-2, T-2);
+      }else if(tv === 5){
+        ctx.fillStyle = '#475569'; ctx.fillRect(x+1, y+1, T-2, T-2);
+      }
+    }
+  }
+
+  for(const pl of world.movingPlats){
+    const x = Math.round(pl.x - camX);
+    if(x < -pl.w || x > VW + 40) continue;
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(x, pl.y, pl.w, pl.h);
+    ctx.fillStyle = '#e0f2fe'; ctx.fillRect(x + 4, pl.y + 2, pl.w - 8, 4);
+    ctx.fillStyle = '#0c4a6e'; ctx.fillRect(x + 8, pl.y + pl.h - 4, pl.w - 16, 4);
+  }
+
+  for(const cp of world.checkpoints){
+    const x = Math.round(cp.x - camX);
+    if(x < -60 || x > VW + 60) continue;
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(x - 16, cp.y - 16, 32, 16);
+    ctx.fillRect(x - 10, cp.y - 58, 20, 42);
+    ctx.fillStyle = cp.hit ? '#2dd4bf' : '#475569';
+    ctx.beginPath(); ctx.arc(x, cp.y - 68, 12, 0, Math.PI*2); ctx.fill();
+    if(cp.hit){
+      ctx.fillStyle = 'rgba(45,212,191,.28)';
+      ctx.beginPath(); ctx.arc(x, cp.y - 68, 20 + Math.sin(time*8)*4, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  const gx = Math.round(world.goalX - camX);
+  if(gx > -90 && gx < VW + 90){
+    const gy = GROUND_ROW * T;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(gx - 28, gy - 110, 12, 110);
+    ctx.fillRect(gx + 16, gy - 110, 12, 110);
+    ctx.fillRect(gx - 34, gy - 122, 68, 14);
+    const glw = ctx.createRadialGradient(gx, gy - 58, 6, gx, gy - 58, 42);
+    glw.addColorStop(0, '#fff');
+    glw.addColorStop(0.4, '#38bdf8');
+    glw.addColorStop(1, 'rgba(56,189,248,0)');
+    ctx.fillStyle = glw;
+    ctx.beginPath(); ctx.arc(gx, gy - 58, 42 + Math.sin(time*5)*5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('FINISH', gx, gy - 130);
+  }
+
+  for(const pr of world.primos){
+    if(pr.got) continue;
+    const x = pr.x - camX;
+    if(x < -20 || x > VW + 20) continue;
+    ctx.save(); ctx.translate(x, pr.y + Math.sin(time * 5 + pr.bob) * 4);
+    ctx.fillStyle = '#38bdf8'; drawStar4(0, 0, 11, 4.5);
+    ctx.fillStyle = '#e0f2fe'; drawStar4(0, 0, 7, 2.5);
+    ctx.restore();
+  }
+
+  for(const it of items){
+    if(it.got) continue;
+    ctx.save(); ctx.translate(it.x - camX, it.y); ctx.rotate(time * 3);
+    ctx.fillStyle = '#f472b6'; drawStar4(0, 0, 14, 5);
+    ctx.fillStyle = '#fff'; drawStar4(0, 0, 7, 2.8);
+    ctx.restore();
+  }
+
+  for(const e of world.enemies){
+    if(!e.alive) continue;
+    const x = Math.round(e.x - camX);
+    if(x < -50 || x > VW + 50) continue;
+    if(e.type === 'slime'){
+      const sq = Math.sin(time * 7 + e.minX) * 3;
+      ctx.fillStyle = e.color;
+      ctx.beginPath();
+      ctx.arc(x + e.w/2, e.y + e.h - 12 + sq*0.4, 15, Math.PI, 0);
+      ctx.lineTo(x + e.w, e.y + e.h); ctx.lineTo(x, e.y + e.h);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.35)';
+      ctx.beginPath(); ctx.arc(x + 11, e.y + 13, 4, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x + 10, e.y + 17, 4, 4); ctx.fillRect(x + 20, e.y + 17, 4, 4);
+    }else if(e.type === 'hilichurl'){
+      ctx.fillStyle = '#334155'; ctx.fillRect(x + 5, e.y + 14, 20, 22);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + 4, e.y, 22, 16);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(x + 8, e.y + 6, 4, 4); ctx.fillRect(x + 18, e.y + 6, 4, 4);
+      ctx.fillStyle = '#92400e'; ctx.fillRect(e.vx>0 ? x+24 : x-4, e.y + 14, 8, 18);
+    }else if(e.type === 'mage'){
+      ctx.fillStyle = e.color;
+      ctx.beginPath(); ctx.moveTo(x+16, e.y); ctx.lineTo(x+32, e.y+38); ctx.lineTo(x, e.y+38); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillRect(x + 9, e.y + 12, 14, 10);
+      ctx.fillStyle = '#fde047'; ctx.fillRect(x + 12, e.y + 15, 3, 3); ctx.fillRect(x + 18, e.y + 15, 3, 3);
+    }
+  }
+
+  for(const w of waves){
+    const x = w.x - camX;
+    const grd = ctx.createLinearGradient(x, w.y, x + w.w, w.y);
+    grd.addColorStop(0, 'rgba(251,113,133,0)');
+    grd.addColorStop(0.6, '#fb7185');
+    grd.addColorStop(1, '#fef08a');
+    ctx.fillStyle = grd;
+    ctx.fillRect(x, w.y, w.w, w.h);
+  }
+
+  for(const o of orbs){
+    ctx.fillStyle = o.color;
+    ctx.beginPath(); ctx.arc(o.x - camX, o.y, 8, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(o.x - camX, o.y, 3.5, 0, Math.PI*2); ctx.fill();
+  }
+
+  if(player && state !== 'menu' && state !== 'stages') drawLumine(player, time);
+
+  for(const pt of particles){
+    ctx.globalAlpha = Math.max(0, pt.life * 1.4);
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - camX, pt.y, pt.s, pt.s);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui';
+  for(const pp of popups){
+    ctx.globalAlpha = Math.max(0, pp.life);
+    ctx.fillStyle = '#0f172a'; ctx.fillText(pp.txt, pp.x - camX + 1, pp.y + 1);
+    ctx.fillStyle = pp.color; ctx.fillText(pp.txt, pp.x - camX, pp.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawHills(color, parallax, baseY, amp, freq){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, VH);
+  for(let x=0;x<=VW+40;x+=28){
+    ctx.lineTo(x, baseY + Math.sin((x + camX * parallax) / freq) * amp);
+  }
+  ctx.lineTo(VW, VH); ctx.closePath(); ctx.fill();
+}
+function drawStar4(cx, cy, ro, ri){
+  ctx.beginPath();
+  for(let i=0;i<8;i++){
+    const a = i * Math.PI / 4;
+    const r = i % 2 === 0 ? ro : ri;
+    i===0 ? ctx.moveTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r)
+          : ctx.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r);
+  }
+  ctx.closePath(); ctx.fill();
+}
+
+/* ==== UI / OVERLAY WIRING ==== */
+function setOverlay(id){
+  ['menu','stages','pause','clear','gameover'].forEach(k=>{
+    document.getElementById(k).classList.toggle('show', k === id);
+  });
+}
+function refreshMenuStats(){
+  let stars = 0;
+  for(const s of STAGES) stars += (save.stages[s.id]?.stars || 0);
+  document.getElementById('menu-total-primo').textContent = save.totalPrimo;
+  document.getElementById('menu-total-stars').textContent = stars + '/' + (STAGES.length * 3);
+}
+function buildStageCards(){
+  const grid = document.getElementById('stage-grid');
+  grid.innerHTML = '';
+  STAGES.forEach((st, idx)=>{
+    const sd = save.stages[st.id] || { stars:0, bestScore:0 };
+    const div = document.createElement('div');
+    div.className = 'st-card';
+    div.style.background = st.cardBg;
+    div.innerHTML = `
+      <span class="st-len">${st.lenLabel}</span>
+      <div>
+        <div class="st-num">${st.id} • ${st.region}</div>
+        <div class="st-name">${st.name}</div>
+      </div>
+      <div>
+        <div class="st-meta">Best: ${sd.bestScore}</div>
+        <div class="st-stars">${'★'.repeat(sd.stars)}${'☆'.repeat(3-sd.stars)}</div>
+      </div>`;
+    div.addEventListener('click', ()=>{ unlockAudio(); startStage(idx); });
+    grid.appendChild(div);
+  });
+}
+function toggleMute(){
+  muted = !muted;
+  document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+  document.getElementById('btn-menu-mute').textContent = muted ? '🔇 Audio: OFF' : '🔊 Audio: ON';
+}
+function togglePause(){
+  if(state === 'playing'){
+    state = 'pause';
+    document.getElementById('pause-stage-lbl').textContent = world.st.id + ' • ' + world.st.region;
+    setOverlay('pause');
+  }else if(state === 'pause'){
+    state = 'playing';
+    setOverlay(null);
+  }
+}
+function goMenu(){
+  state = 'menu'; stopBgm();
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('touch').style.display = 'none';
+  document.getElementById('prog-track').style.display = 'none';
+  world = buildLevel(0);
+  refreshMenuStats();
+  setOverlay('menu');
+}
+function goStages(){
+  state = 'stages'; stopBgm();
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('touch').style.display = 'none';
+  document.getElementById('prog-track').style.display = 'none';
+  buildStageCards();
+  setOverlay('stages');
+}
+
+document.getElementById('btn-play').onclick = ()=> startStage(0);
+document.getElementById('btn-stage-menu').onclick = goStages;
+document.getElementById('btn-back-menu').onclick = goMenu;
+document.getElementById('btn-menu-mute').onclick = ()=>{ unlockAudio(); toggleMute(); };
+document.getElementById('btn-mute').onclick = ()=>{ unlockAudio(); toggleMute(); };
+document.getElementById('btn-pause').onclick = togglePause;
+document.getElementById('btn-resume').onclick = togglePause;
+document.getElementById('btn-restart-stage').onclick = ()=> startStage(stageIdx);
+document.getElementById('btn-pause-stages').onclick = goStages;
+document.getElementById('btn-pause-menu').onclick = goMenu;
+document.getElementById('btn-next-stage').onclick = ()=> startStage(Math.min(STAGES.length-1, stageIdx+1));
+document.getElementById('btn-replay-clear').onclick = ()=> startStage(stageIdx);
+document.getElementById('btn-clear-stages').onclick = goStages;
+document.getElementById('btn-retry-cp').onclick = respawnAtCheckpoint;
+document.getElementById('btn-go-stages').onclick = goStages;
+document.getElementById('btn-go-menu').onclick = goMenu;
+document.getElementById('btn-dismiss-rot').onclick = ()=> document.getElementById('rotateHint').classList.remove('active');
+
+/* ==== BOOTSTRAP ==== */
+world = buildLevel(0);
+refreshMenuStats();
+
+let lastT = performance.now();
+function loop(now){
+  const dt = Math.min(0.04, (now - lastT) / 1000);
+  lastT = now;
+  step(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
